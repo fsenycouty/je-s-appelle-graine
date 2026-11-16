@@ -13,7 +13,7 @@ BEGIN;
 -- -----------------------------------------------------------------------------
 
 -- 1 = customer, 2 = admin
-INSERT INTO role (name) VALUES
+INSERT INTO role (name) VALUES  
   ('customer'),
   ('admin');
 
@@ -32,42 +32,16 @@ INSERT INTO availability (name) VALUES
   ('retiré');
 
 -- -----------------------------------------------------------------------------
--- Comptes : id 1 à 5 = administrateurs (l'équipe), id 6 à 14 = clients de test
--- id 11 à 14 : clients européens (adresse de facturation hors de France),
--- mot de passe Client12345! (les mêmes comptes que dans test/index.ts)
--- Les 3 types de compte sont représentés ; id 7 et 9 sont désactivés
--- (is_active = FALSE : la connexion doit répondre 403).
+-- Comptes : id 1 = administrateur, id 2 = client de test
+-- mot de passe client test : Client12345!
 -- -----------------------------------------------------------------------------
 
 INSERT INTO account (email, password, firstname, lastname, address, account_type, organization_name, is_active, role_id) VALUES
   -- id 1 : admin
-  ('dimitry@graine.fr', '$argon2id$v=19$m=65536,p=4,t=3$lWcxnnGk6G4e8gL0JO+Suw$c95TfPZxRAGncKxWECC+VgSvQotUIlS8D5+2TkZIapg', 'Dimitry', 'Dereppe', NULL, 'particulier', NULL, TRUE, 2),
-  -- id 2 : admin
-  ('loic@graine.fr', '$argon2id$v=19$m=65536,p=4,t=3$KtFpnBhpB+wZXlFm9HF4MA$x8A/8GB3dDRGudzlvDJma2JyCZk9WphVEP3iLUTM/VQ', 'Loïc', 'Roch', NULL, 'particulier', NULL, TRUE, 2),
-  -- id 3 : admin
-  ('shanna@graine.fr', '$argon2id$v=19$m=65536,p=4,t=3$YYzxFWlq1gb68cTvrBo/xA$co5vFDM/6nkK++NDoP6NoF/FbUIJ8NTD9B0JgOCzLGw', 'Shanna', 'Etna', NULL, 'particulier', NULL, TRUE, 2),
-  -- id 4 : admin
-  ('mahamadou@graine.fr', '$argon2id$v=19$m=65536,p=4,t=3$qTTMVmo8srvq/vGntxG4tg$fD8DoJ18fhMv0+MIh1vtUy/AxUSNCvPaAALQOUic6Qg', 'Mahamadou', 'Doucantji', NULL, 'particulier', NULL, TRUE, 2),
-  -- id 5 : admin
-  ('fabrice@graine.fr', '$argon2id$v=19$m=65536,p=4,t=3$EyLKl5CbSJuNiO7GkuzF8A$2i/oLtc06lzJuxGl7j6RlStreTGpcGOljXclgP9uNpU', 'Fabrice', 'Seny Couty', NULL, 'particulier', NULL, TRUE, 2),
-  -- id 6 : client, particulier
-  ('alice@test.fr', '$argon2id$v=19$m=65536,p=4,t=3$jgNVnAOfqCd8NO1JTBZqJw$Ed7EnBeQMWKEj51rhyUgOPs1b7PtAI6HGhpm52CyzQg', 'Alice', 'Martin', '12 rue des Tilleuls, 35000 Rennes', 'particulier', NULL, TRUE, 1),
-  -- id 7 : client, particulier, DÉSACTIVÉ
-  ('bob@test.fr', '$argon2id$v=19$m=65536,p=4,t=3$oT7d1U5umMST4MU1icemjA$EmGVAmiQ4nF2i87vZFeqF/eAs0ULt9A29FViyHJEh8c', 'Bob', 'Bernard', NULL, 'particulier', NULL, FALSE, 1),
-  -- id 8 : client, association
-  ('charlie@test.fr', '$argon2id$v=19$m=65536,p=4,t=3$SaU6UAw+S6L1CmdyCY2/YA$VWjA0GR9fHmBQA/q6IwYRtzOXrsJ3FgDbUP5US1Wyuk', 'Charlie', 'Lefèvre', '5 place de la Mairie, 33720 Landiras', 'association', 'Les Amis de la Forêt des Landes', TRUE, 1),
-  -- id 9 : client, entreprise, DÉSACTIVÉ
-  ('david@test.fr', '$argon2id$v=19$m=65536,p=4,t=3$9rhyWfsoMqtV9b3r95uusw$+cwEcM1DiE4jhIhS8UalX7nvB+Tv4dfa+MbnTKZ6MT4', 'David', 'Dubois', '48 avenue Jean Jaurès, 11000 Carcassonne', 'entreprise', 'Dubois Menuiserie SARL', FALSE, 1),
-  -- id 10 : client, entreprise
-  ('eve@test.fr', '$argon2id$v=19$m=65536,p=4,t=3$ZWmv5owU/GH5oNfYeurCMA$eycuUb6MFyC68CU3VAqQCCae0n72+ueIJBytoiurhFg', 'Eve', 'Benali', NULL, 'entreprise', 'Verdure & Co', TRUE, 1),
-  -- id 11 : client, particulier, Royaume-Uni
-  ('sherlock@test.fr', '$argon2id$v=19$m=65536,p=4,t=3$V0UhUv/KbU2ypWLuf5T2Cg$JaoudmOwQwNEjmkmi42psq5A0ZHaXbfQu6KSazrUvhk', 'Sherlock', 'Holmes', '221B Baker Street, London NW1 6XE, Royaume-Uni', 'particulier', NULL, TRUE, 1),
-  -- id 12 : client, particulier, Belgique (adresse inventée)
-  ('poirot@test.fr', '$argon2id$v=19$m=65536,p=4,t=3$ihtE3hJLMRBG7kuRocjBag$fXvtOKQUW2rGV/Zn5MuBA59u6VWJB8avEpGNJi1k6Ps', 'Hercule', 'Poirot', 'Rue des Petites Cellules Grises 3, 7890 Ellezelles, Belgique', 'particulier', NULL, TRUE, 1),
-  -- id 13 : client, particulier, Allemagne
-  ('einstein@test.fr', '$argon2id$v=19$m=65536,p=4,t=3$FsknWuUmF+LkCAdYgMennA$9WGMy0+1hnMMK9IvRqunKFaz2B5pPekhVXLp9yFkWI0', 'Albert', 'Einstein', 'Haberlandstraße 5, 10779 Berlin, Allemagne', 'particulier', NULL, TRUE, 1),
-  -- id 14 : client, particulier, Espagne
-  ('quichotte@test.fr', '$argon2id$v=19$m=65536,p=4,t=3$9nOCRN1Rk3m7OwXu9noCJQ$uYBDeI6qIGwZnA1e5V3Cgg2vLXLj9mBYNwA+XR/TKD4', 'Don', 'Quichotte', 'Calle de los Molinos 1, 13610 Campo de Criptana, Espagne', 'particulier', NULL, TRUE, 1);
+  ('fabrice.senycouty.oclock@gmail.com', '$argon2id$v=19$m=65536,t=3,p=4$Z0JUNGFRUzVMakZzWGVMRA$P8qv8MRuLtfguM7S5X8dnoNz2ZsZKpLGLxWuk+yHN5Y', 'Fabrice', 'Seny-Couty', NULL, 'particulier', NULL, TRUE, 2),
+  -- id 2 : client, particulier
+  ('alice@test.fr', '$argon2id$v=19$m=65536,p=4,t=3$jgNVnAOfqCd8NO1JTBZqJw$Ed7EnBeQMWKEj51rhyUgOPs1b7PtAI6HGhpm52CyzQg', 'Alice', 'Martin', '12 rue des Tilleuls, 35000 Rennes', 'particulier', NULL, TRUE, 1);
+
 
 -- -----------------------------------------------------------------------------
 -- Arbres : 13 disponibles, 5 en rupture de stock (id 7, 10, 11, 18, 21), 3 retirés (id 4, 6, 17)

@@ -1,6 +1,6 @@
 # Carnet de bord — Fabrice (Scrum Master)
 
-Suivi de mon travail sur Je s’appelle Graine. Les décisions notées ici ont été prises avec l'équipe ; le suivi de l'équipe est dans le [carnet de bord Je s’appelle Graine](CARNET-DE-BORD-JE-S-APPELLE-GRAINE.md), que je tiens à jour.
+Suivi de mon travail sur Je s’appelle Graine. Les décisions notées ici ont été prises avec l'équipe.
 
 ## 2026-11-13 — Finitions, sécurité, SEO et version finale
 
