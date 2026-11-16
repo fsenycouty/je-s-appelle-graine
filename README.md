@@ -149,8 +149,7 @@ Les autres évolutions prévues sont dans la carte « Évolutions (hors MVP) » 
 
 ### Suivi du projet
 
-- [Carnet de bord de l’équipe](CARNET-DE-BORD-JE-S-APPELLE-GRAINE.md)
-- Carnets de bord personnels : [Dimitry](CARNET-DE-BORD-DIMITRY.md), [Fabrice](CARNET-DE-BORD-FABRICE.md), [Loïc](CARNET-DE-BORD-LOIC.md), [Mahamadou](CARNET-DE-BORD-MAHAMADOU.md), [Shanna](CARNET-DE-BORD-SHANNA.md)
+- [Mon carnet de bord personnel](CARNET-DE-BORD-FABRICE.md)
 
 ### Cadrage du projet
 
