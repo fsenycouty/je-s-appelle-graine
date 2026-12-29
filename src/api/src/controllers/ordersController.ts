@@ -193,7 +193,18 @@ export async function cancelOrder(req: IAuthenticatedRequest, res: Response) {
     );
   }
 
-  await ordersDatamapper.updateStatus(orderId, "annulée");
+  const isUpdated = await ordersDatamapper.updateStatus(
+    orderId,
+    order.status,
+    "annulée",
+  );
+  // le statut a changé depuis la lecture (ex. l'admin vient d'enregistrer le paiement) → 409
+  if (!isUpdated) {
+    throw new ConflictError(
+      "Seule une commande en attente de paiement peut être annulée.",
+    );
+  }
+
   res.status(200).json({
     ...order,
     status: "annulée",

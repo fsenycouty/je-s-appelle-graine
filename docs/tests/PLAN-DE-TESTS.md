@@ -10,9 +10,9 @@ Ce document liste, feature par feature, les cas à vérifier, leur type et le r�
 - **Statuts** : ✅ conforme · ❌ non conforme (un problème à corriger, avec sa carte) · ⏳ pas encore testable.
 - Pour ajouter une feature : copier un tableau, garder les mêmes colonnes, numéroter les cas `F<n>-<type>-<numéro>` (`UNI`, `INT`, `MAN`, `AUD`).
 
-## Synthèse (13/11/2026, code de `main`)
+## Synthèse (mise à jour le 29/12/2026)
 
-`npm test` dans `src/api/` : **230 tests d'intégration et 6 tests unitaires, tous passent** (`node:test` compte à part chaque cas généré par une boucle, par exemple chaque champ trop long : d'où un total plus grand que la somme ci-dessous).
+`npm test` dans `src/api/` : **235 tests d'intégration et 6 tests unitaires, tous passent** (`node:test` compte à part chaque cas généré par une boucle, par exemple chaque champ trop long : d'où un total plus grand que la somme ci-dessous).
 
 | Fichier de tests                                | Feature                     | Cas écrits |
 | ----------------------------------------------- | --------------------------- | ---------- |
@@ -21,9 +21,9 @@ Ce document liste, feature par feature, les cas à vérifier, leur type et le r�
 | `authController.spec.test.ts`                   | F3 Connexion                | 11         |
 | `userController.spec.test.ts`                   | F3 Inscription, F6 Compte   | 42         |
 | `cartController.spec.test.ts`                   | F4 Panier                   | 34         |
-| `ordersController.spec.test.ts`                 | F5 Commande, F6 Commandes   | 34         |
+| `ordersController.spec.test.ts`                 | F5 Commande, F6 Commandes   | 35         |
 | `adminTreeController.spec.test.ts`              | F7 Admin catalogue          | 14         |
-| `adminOrderController.spec.test.ts`             | F8 Admin commandes          | 22         |
+| `adminOrderController.spec.test.ts`             | F8 Admin commandes          | 26         |
 | `adminUserController.spec.test.ts`              | F9 Admin comptes            | 23         |
 | `isConnectedMiddleware.unit.test.ts` (unitaire) | F3 Droits                   | 3          |
 | `emailService.unit.test.ts` (unitaire)          | F8 Emails de statut         | 3          |
@@ -460,17 +460,18 @@ Fichier : `src/api/src/controllers/ordersController.spec.test.ts`. Les 3 cas pas
 
 ### Tests d'intégration — annuler une commande `PATCH /api/orders/:id/status`
 
-Même fichier. Les 7 cas passent.
+Même fichier. Les 8 cas passent.
 
-| N°        | Cas                            | Type        | Attendu                                                                           | Obtenu |
-| --------- | ------------------------------ | ----------- | --------------------------------------------------------------------------------- | ------ |
-| F6-INT-27 | Commande en attente            | Intégration | `200`, la commande avec le statut `annulée`, date enregistrée dans `cancelled_at` | ✅     |
-| F6-INT-28 | Commande déjà payée            | Intégration | `409` « Seule une commande en attente de paiement peut être annulée. », inchangée | ✅     |
-| F6-INT-29 | Commande déjà annulée          | Intégration | `409`                                                                             | ✅     |
-| F6-INT-30 | Statut autre que `annulée`     | Intégration | `400` « Statut invalide. », commande toujours en attente                          | ✅     |
-| F6-INT-31 | Commande d'un autre client     | Intégration | `404` « Commande introuvable. », commande inchangée                               | ✅     |
-| F6-INT-32 | Id qui n'est pas un entier > 0 | Intégration | `400`                                                                             | ✅     |
-| F6-INT-33 | Sans connexion                 | Intégration | `401`                                                                             | ✅     |
+| N°        | Cas                                 | Type        | Attendu                                                                           | Obtenu |
+| --------- | ----------------------------------- | ----------- | --------------------------------------------------------------------------------- | ------ |
+| F6-INT-27 | Commande en attente                 | Intégration | `200`, la commande avec le statut `annulée`, date enregistrée dans `cancelled_at` | ✅     |
+| F6-INT-28 | Commande déjà payée                 | Intégration | `409` « Seule une commande en attente de paiement peut être annulée. », inchangée | ✅     |
+| F6-INT-29 | Commande déjà annulée               | Intégration | `409`                                                                             | ✅     |
+| F6-INT-30 | Statut autre que `annulée`          | Intégration | `400` « Statut invalide. », commande toujours en attente                          | ✅     |
+| F6-INT-31 | Commande d'un autre client          | Intégration | `404` « Commande introuvable. », commande inchangée                               | ✅     |
+| F6-INT-32 | Id qui n'est pas un entier > 0      | Intégration | `400`                                                                             | ✅     |
+| F6-INT-33 | Sans connexion                      | Intégration | `401`                                                                             | ✅     |
+| F6-INT-34 | Commande payée pendant l'annulation | Intégration | `409`, la commande reste payée                                                    | ✅     |
 
 ### Tests manuels — pages `/commandes` et `/commandes/[id]` (carte #200)
 
@@ -540,32 +541,36 @@ Contrat d'API : carte #167. Tests de la carte #170, vérifiés sur `feat/f8-comm
 
 ### Tests d'intégration — routes admin des commandes
 
-Fichier : `src/api/src/controllers/adminOrderController.spec.test.ts`. Les 22 cas passent.
+Fichier : `src/api/src/controllers/adminOrderController.spec.test.ts`. Les 26 cas passent.
 
-| N°        | Cas                                            | Type        | Attendu                                                                                                | Obtenu |
-| --------- | ---------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------ | ------ |
-| F8-INT-1  | Liste sans connexion                           | Intégration | `401`                                                                                                  | ✅     |
-| F8-INT-2  | Liste avec un compte client                    | Intégration | `403`                                                                                                  | ✅     |
-| F8-INT-3  | Liste de deux commandes                        | Intégration | `200`, la plus récente d'abord, exactement les 8 champs du contrat                                     | ✅     |
-| F8-INT-4  | Filtre `?status=payée`                         | Intégration | `200`, seulement la commande payée                                                                     | ✅     |
-| F8-INT-5  | Filtre avec un statut inconnu                  | Intégration | `400` « Statut invalide. »                                                                             | ✅     |
-| F8-INT-6  | Retard de paiement                             | Intégration | `isLate` vrai en attente depuis 11 jours ; faux en attente depuis 2 jours, et pour une commande payée  | ✅     |
-| F8-INT-7  | Détail d'une commande                          | Intégration | `200`, `billingAddress`, `paymentMethod`, `dueDate` au format `AAAA-MM-JJ`, `paidAt` à `null`, `lines` | ✅     |
-| F8-INT-8  | Détail d'une commande inconnue                 | Intégration | `404` « Commande introuvable. »                                                                        | ✅     |
-| F8-INT-9  | Détail avec un id invalide                     | Intégration | `400` (`validateId`)                                                                                   | ✅     |
-| F8-INT-10 | En attente → payée                             | Intégration | `200`, statut et `paid_at` enregistrés en BDD, commande relue en réponse                               | ✅     |
-| F8-INT-11 | Payée → plantée                                | Intégration | `200`, `plantedAt` rempli, `paidAt` gardé                                                              | ✅     |
-| F8-INT-12 | En attente → plantée                           | Intégration | `409` « Une commande « en attente » ne peut pas passer à « plantée ». », statut inchangé               | ✅     |
-| F8-INT-13 | Plantée → annulée                              | Intégration | `409`                                                                                                  | ✅     |
-| F8-INT-14 | Statut inconnu                                 | Intégration | `400` « Statut invalide. »                                                                             | ✅     |
-| F8-INT-15 | Changement sur une commande inconnue           | Intégration | `404` « Commande introuvable. »                                                                        | ✅     |
-| F8-INT-16 | Changement avec un id invalide                 | Intégration | `400` (`validateId`)                                                                                   | ✅     |
-| F8-INT-17 | Email au passage à payée                       | Intégration | un email, objet « Commande n° X : paiement reçu »                                                      | ✅     |
-| F8-INT-18 | Email au passage à annulée                     | Intégration | un email, objet « Commande n° X annulée »                                                              | ✅     |
-| F8-INT-19 | Email au passage à plantée                     | Intégration | `200`, un email, objet « Commande n° X : vos arbres sont plantés »                                     | ✅     |
-| F8-INT-20 | Échec de l'envoi de l'email                    | Intégration | `200`, statut enregistré, échec noté dans les logs (`console.error`)                                   | ✅     |
-| F8-INT-21 | Email après la suppression du compte du client | Intégration | `200`, l'email part à l'adresse copiée dans la commande                                                | ✅     |
-| F8-INT-22 | Email après un changement d'email du client    | Intégration | `200`, l'email part à la nouvelle adresse du compte, la commande garde l'ancienne (`buyerEmail`)       | ✅     |
+| N°        | Cas                                                  | Type        | Attendu                                                                                                | Obtenu |
+| --------- | ---------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------ | ------ |
+| F8-INT-1  | Liste sans connexion                                 | Intégration | `401`                                                                                                  | ✅     |
+| F8-INT-2  | Liste avec un compte client                          | Intégration | `403`                                                                                                  | ✅     |
+| F8-INT-3  | Liste de deux commandes                              | Intégration | `200`, la plus récente d'abord, exactement les 8 champs du contrat                                     | ✅     |
+| F8-INT-4  | Filtre `?status=payée`                               | Intégration | `200`, seulement la commande payée                                                                     | ✅     |
+| F8-INT-5  | Filtre avec un statut inconnu                        | Intégration | `400` « Statut invalide. »                                                                             | ✅     |
+| F8-INT-6  | Retard de paiement                                   | Intégration | `isLate` vrai en attente depuis 11 jours ; faux en attente depuis 2 jours, et pour une commande payée  | ✅     |
+| F8-INT-7  | Détail d'une commande                                | Intégration | `200`, `billingAddress`, `paymentMethod`, `dueDate` au format `AAAA-MM-JJ`, `paidAt` à `null`, `lines` | ✅     |
+| F8-INT-8  | Détail d'une commande inconnue                       | Intégration | `404` « Commande introuvable. »                                                                        | ✅     |
+| F8-INT-9  | Détail avec un id invalide                           | Intégration | `400` (`validateId`)                                                                                   | ✅     |
+| F8-INT-10 | En attente → payée                                   | Intégration | `200`, statut et `paid_at` enregistrés en BDD, commande relue en réponse                               | ✅     |
+| F8-INT-11 | Payée → plantée                                      | Intégration | `200`, `plantedAt` rempli, `paidAt` gardé                                                              | ✅     |
+| F8-INT-12 | En attente → plantée                                 | Intégration | `409` « Une commande « en attente » ne peut pas passer à « plantée ». », statut inchangé               | ✅     |
+| F8-INT-13 | Plantée → annulée                                    | Intégration | `409`                                                                                                  | ✅     |
+| F8-INT-14 | Statut inconnu                                       | Intégration | `400` « Statut invalide. »                                                                             | ✅     |
+| F8-INT-15 | Changement sur une commande inconnue                 | Intégration | `404` « Commande introuvable. »                                                                        | ✅     |
+| F8-INT-16 | Changement avec un id invalide                       | Intégration | `400` (`validateId`)                                                                                   | ✅     |
+| F8-INT-17 | Email au passage à payée                             | Intégration | un email, objet « Commande n° X : paiement reçu »                                                      | ✅     |
+| F8-INT-18 | Email au passage à annulée                           | Intégration | un email, objet « Commande n° X annulée »                                                              | ✅     |
+| F8-INT-19 | Email au passage à plantée                           | Intégration | `200`, un email, objet « Commande n° X : vos arbres sont plantés »                                     | ✅     |
+| F8-INT-20 | Échec de l'envoi de l'email                          | Intégration | `200`, statut enregistré, échec noté dans les logs (`console.error`)                                   | ✅     |
+| F8-INT-21 | Email après la suppression du compte du client       | Intégration | `200`, l'email part à l'adresse copiée dans la commande                                                | ✅     |
+| F8-INT-22 | Email après un changement d'email du client          | Intégration | `200`, l'email part à la nouvelle adresse du compte, la commande garde l'ancienne (`buyerEmail`)       | ✅     |
+| F8-INT-23 | Commande annulée par le client pendant le changement | Intégration | `409`, la commande reste annulée                                                                       | ✅     |
+| F8-INT-24 | Admin désactivé après sa connexion                   | Intégration | `403` « Ce compte est désactivé… »                                                                     | ✅     |
+| F8-INT-25 | Admin supprimé après sa connexion                    | Intégration | `401`                                                                                                  | ✅     |
+| F8-INT-26 | Admin devenu client après sa connexion               | Intégration | `403` « Accès réservé à l'administrateur. »                                                            | ✅     |
 
 ### Tests unitaires — contenu de l'email de changement de statut
 

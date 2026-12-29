@@ -156,9 +156,16 @@ export const ordersDatamapper = {
 
   // --------------------------------
   // Change le statut et enregistre la date du changement dans la bonne colonne
+  // expectedStatus : le statut lu par le contrôleur. S'il a changé entre-temps (ex. le client annule
+  // pendant que l'admin enregistre le paiement), rien n'est modifié
+  // renvoie true si la commande a été modifiée, false sinon
   // --------------------------------
-  async updateStatus(id: number, status: OrderStatus): Promise<void> {
-    await pool.query(
+  async updateStatus(
+    id: number,
+    expectedStatus: OrderStatus,
+    status: OrderStatus,
+  ): Promise<boolean> {
+    const result = await pool.query(
       `UPDATE purchase
        -- CAST : $2 sert deux fois (colonne VARCHAR et comparaison), PostgreSQL doit connaître son type
        SET status = CAST($2 AS VARCHAR),
@@ -168,9 +175,12 @@ export const ordersDatamapper = {
            -- même principe pour les deux autres dates
            planted_at = CASE WHEN $2 = 'plantée' THEN now() ELSE planted_at END,
            cancelled_at = CASE WHEN $2 = 'annulée' THEN now() ELSE cancelled_at END
-       WHERE id = $1`,
-      [id, status],
+       -- vérifier et modifier dans la même requête : aucun autre changement ne peut se glisser entre les deux
+       WHERE id = $1 AND status = $3`,
+      [id, status, expectedStatus],
     );
+    // rowCount : le nombre de lignes modifiées (1 ou 0)
+    return result.rowCount === 1;
   },
 
   // --------------------------------

@@ -121,6 +121,64 @@ describe("adminOrderController", () => {
       // Assert
       assert.strictEqual(response.status, 403);
     });
+
+    // Les 3 cas suivants : le compte change APRÈS la connexion, le jeton reste valide 24 h
+    it("should respond 403 if the admin was deactivated after logging in", async () => {
+      // Arrange
+      const cookie = await loginAsAdmin();
+      await pool.query(
+        "UPDATE account SET is_active = FALSE WHERE email = $1",
+        [ADMIN.email],
+      );
+
+      // Act
+      const response = await libTests.requester.get("/admin/orders", {
+        headers: { Cookie: cookie },
+      });
+
+      // Assert
+      assert.strictEqual(response.status, 403);
+      assert.strictEqual(
+        response.data.error,
+        "Ce compte est désactivé, veuillez contacter l'administrateur.",
+      );
+    });
+
+    it("should respond 401 if the admin was deleted after logging in", async () => {
+      // Arrange
+      const cookie = await loginAsAdmin();
+      await pool.query("DELETE FROM account WHERE email = $1", [ADMIN.email]);
+
+      // Act
+      const response = await libTests.requester.get("/admin/orders", {
+        headers: { Cookie: cookie },
+      });
+
+      // Assert
+      assert.strictEqual(response.status, 401);
+    });
+
+    it("should respond 403 if the admin became a customer after logging in", async () => {
+      // Arrange : créer ALICE crée aussi le rôle « customer » (tables vidées avant chaque test)
+      await libTests.createAccount(libTests.ALICE);
+      const cookie = await loginAsAdmin();
+      await pool.query(
+        "UPDATE account SET role_id = (SELECT id FROM role WHERE name = 'customer') WHERE email = $1",
+        [ADMIN.email],
+      );
+
+      // Act
+      const response = await libTests.requester.get("/admin/orders", {
+        headers: { Cookie: cookie },
+      });
+
+      // Assert
+      assert.strictEqual(response.status, 403);
+      assert.strictEqual(
+        response.data.error,
+        "Accès réservé à l'administrateur.",
+      );
+    });
   });
 
   // ==================
@@ -357,6 +415,28 @@ describe("adminOrderController", () => {
         [orderId],
       );
       assert.strictEqual(purchase.rows[0].status, "en attente");
+    });
+
+    it("should respond 409 if the customer cancels during the change", async () => {
+      // Arrange
+      const orderId = await createOrder();
+      const cookie = await loginAsAdmin();
+
+      // Act : le client annule après la lecture du statut, juste avant l'UPDATE
+      const response = await libTests.changeStatusDuring(
+        orderId,
+        "annulée",
+        () => patchStatus(orderId, "payée", cookie),
+      );
+
+      // Assert : refusé, l'annulation n'est pas écrasée
+      assert.strictEqual(response.status, 409);
+      const purchase = await pool.query(
+        "SELECT status, paid_at FROM purchase WHERE id = $1",
+        [orderId],
+      );
+      assert.strictEqual(purchase.rows[0].status, "annulée");
+      assert.strictEqual(purchase.rows[0].paid_at, null);
     });
 
     it("should respond 409 when changing a planted order", async () => {

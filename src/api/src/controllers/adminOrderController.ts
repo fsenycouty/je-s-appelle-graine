@@ -60,7 +60,17 @@ export async function updateOneOrder(req: Request, res: Response) {
     );
   }
 
-  await ordersDatamapper.updateStatus(orderId, status);
+  const isUpdated = await ordersDatamapper.updateStatus(
+    orderId,
+    order.status,
+    status,
+  );
+  // le statut a changé depuis la lecture (ex. le client vient d'annuler) → 409, et aucun email envoyé
+  if (!isUpdated) {
+    throw new ConflictError(
+      "Le statut de la commande a changé entre-temps. Veuillez recharger la page.",
+    );
+  }
 
   // relit la commande : nouveau statut et date du changement (paidAt, plantedAt ou cancelledAt)
   const updatedOrder = await ordersDatamapper.findOrderByIdForAdmin(orderId);
