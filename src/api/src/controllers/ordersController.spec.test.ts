@@ -718,6 +718,29 @@ describe("ordersController", () => {
       assert.strictEqual(purchase.rows[0].status, "payée");
     });
 
+    it("should respond 409 if the order is paid during the cancellation", async () => {
+      // Arrange
+      const { orderId, cookie } = await createPendingOrder();
+
+      // Act : l'admin enregistre le paiement après la lecture du statut, juste avant l'UPDATE
+      const response = await libTests.changeStatusDuring(orderId, "payée", () =>
+        libTests.requester.patch(
+          `/orders/${orderId}/status`,
+          { status: "annulée" },
+          { headers: { Cookie: cookie } },
+        ),
+      );
+
+      // Assert : refusé, le paiement n'est pas écrasé
+      assert.strictEqual(response.status, 409);
+      const purchase = await pool.query(
+        "SELECT status, cancelled_at FROM purchase WHERE id = $1",
+        [orderId],
+      );
+      assert.strictEqual(purchase.rows[0].status, "payée");
+      assert.strictEqual(purchase.rows[0].cancelled_at, null);
+    });
+
     it("should respond 409 if the order is already cancelled", async () => {
       // Arrange : première annulation
       const { orderId, cookie } = await createPendingOrder();

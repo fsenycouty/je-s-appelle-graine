@@ -125,7 +125,7 @@ Depuis `src/api/`, Docker lancé :
 npm test
 ```
 
-- 230 tests d’intégration (chaque route et chaque code de réponse : 200, 400, 401, 403, 404, 409…) et 6 tests unitaires.
+- 235 tests d’intégration (chaque route et chaque code de réponse : 200, 400, 401, 403, 404, 409…) et 6 tests unitaires.
 - Les tests d’intégration créent leur propre base dans un conteneur `graine_test`, puis la suppriment : ils ne touchent jamais à la base de développement.
 - À chaque Pull Request, [GitHub Actions](.github/workflows/ci.yml) lance le lint, le typage et tous ces tests.
 - Les tests manuels, les audits Lighthouse et les résultats sont dans le [plan de tests](docs/tests/PLAN-DE-TESTS.md).
@@ -137,7 +137,7 @@ npm test
 - **XSS :** React échappe tout texte affiché ; les emails sont envoyés en texte brut.
 - **Validation :** chaque donnée reçue par l’API est vérifiée par Zod avant d’atteindre la base.
 - **Authentification :** JWT dans un cookie `httpOnly` (et `secure` en production), mots de passe hachés avec Argon2, comptes désactivables.
-- **Droits :** les routes client vérifient que la ressource appartient au compte connecté ; les routes admin sont réservées au rôle administrateur (401, 403).
+- **Droits :** les routes client vérifient que la ressource appartient au compte connecté ; les routes admin sont réservées au rôle administrateur (401, 403) ; le compte admin est relu en base à chaque requête, donc une désactivation prend effet tout de suite.
 - **En-têtes HTTP :** `helmet` (Content-Security-Policy, `X-Frame-Options`, HSTS…), CORS limité au front.
 - **Secrets :** jamais dans le dépôt (`.env` ignorés par Git, modèles `.env.example`).
 - **RGPD :** suppression du compte par le client ; ses commandes restent en base pour la comptabilité, sans être consultables.

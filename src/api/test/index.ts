@@ -1,5 +1,6 @@
 import axios, { AxiosInstance, AxiosResponse } from "axios";
 import argon2 from "argon2";
+import { setTimeout as delay } from "node:timers/promises";
 import { pool } from "../src/data/db-client.ts";
 import type { Role } from "../src/@types/index.d.ts";
 
@@ -272,4 +273,50 @@ export async function loginAs(account: ITestAccount): Promise<string> {
   });
   // on ne garde que "accessToken=<jeton>", sans les options (Path, HttpOnly…)
   return findCookieFromResponse(response, "accessToken").split(";")[0];
+}
+
+// --------------------------------
+// simule deux changements de statut en même temps sur une commande :
+// 1. une transaction change le statut, sans COMMIT : la ligne est verrouillée
+// 2. la requête HTTP part : elle lit encore l'ancien statut, puis son UPDATE attend le verrou
+// 3. COMMIT : le verrou est levé, la requête HTTP reprend avec un statut qui n'est plus le bon
+// --------------------------------
+export async function changeStatusDuring(
+  orderId: number,
+  status: string,
+  sendRequest: () => Promise<AxiosResponse>,
+): Promise<AxiosResponse> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("UPDATE purchase SET status = $2 WHERE id = $1", [
+      orderId,
+      status,
+    ]);
+    // pas de await : la requête reste en attente du verrou
+    const pendingResponse = sendRequest();
+    await waitForBlockedQuery();
+    await client.query("COMMIT");
+    return await pendingResponse;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+// attend qu'une requête SQL soit bloquée par un verrou (2 secondes au plus)
+async function waitForBlockedQuery() {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const result = await pool.query(
+      `SELECT 1 FROM pg_stat_activity
+       WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+    );
+    if (result.rows.length > 0) {
+      return;
+    }
+    await delay(20);
+  }
+  throw new Error("Aucune requête n'attend le verrou.");
 }
