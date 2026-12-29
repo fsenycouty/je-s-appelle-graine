@@ -1,5 +1,7 @@
 # Je s’appelle Graine
 
+[![CI](https://github.com/fsenycouty/je-s-appelle-graine/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fsenycouty/je-s-appelle-graine/actions/workflows/ci.yml)
+
 Plateforme e-commerce autour de la reforestation : le client choisit des arbres, nous les plantons dans une forêt partenaire et il suit leur plantation. Le paiement se fait hors ligne (virement ou chèque) : aucun paiement n’est encaissé sur le site.
 
 Projet d’apothéose de la formation Concepteur Développeur d’Applications (O’clock), réalisé en 3 sprints par Dimitry, Fabrice, Loïc, Mahamadou et Shanna.
@@ -125,6 +127,7 @@ npm test
 
 - 230 tests d’intégration (chaque route et chaque code de réponse : 200, 400, 401, 403, 404, 409…) et 6 tests unitaires.
 - Les tests d’intégration créent leur propre base dans un conteneur `graine_test`, puis la suppriment : ils ne touchent jamais à la base de développement.
+- À chaque Pull Request, [GitHub Actions](.github/workflows/ci.yml) lance le lint, le typage et tous ces tests.
 - Les tests manuels, les audits Lighthouse et les résultats sont dans le [plan de tests](docs/tests/PLAN-DE-TESTS.md).
 - Des fichiers `.http` (`src/api/test/`) permettent d’essayer chaque route à la main.
 
@@ -150,7 +153,6 @@ Ce qui n’a pas été fait dans le temps du projet, et comment nous le ferions 
 - **Performance :** photos du catalogue plus légères (tailles adaptées à l’affichage), chargement prioritaire des premières photos.
 - **Compte :** réinitialisation du mot de passe par email, acceptation des CGV avant la commande.
 - **Communauté :** badges, campagnes de plantation, notifications (anniversaire d’un arbre), espace partenaire.
-- **Qualité :** lancer les tests à chaque PR (GitHub Actions).
 
 Les autres évolutions prévues sont dans la carte « Évolutions (hors MVP) » du Kanban.
 
