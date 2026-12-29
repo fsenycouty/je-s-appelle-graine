@@ -4,7 +4,6 @@ Plateforme e-commerce autour de la reforestation : le client choisit des arbres,
 
 Projet d’apothéose de la formation Concepteur Développeur d’Applications (O’clock), réalisé en 3 sprints par Dimitry, Fabrice, Loïc, Mahamadou et Shanna.
 
-- **Site en ligne :** `https://A_COMPLETER.eddi.cloud`
 - **Installer le projet :** [guide d’installation](INSTALLATION.md)
 - **Déployer :** [guide de déploiement](DEPLOIEMENT.md)
 
