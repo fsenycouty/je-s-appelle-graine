@@ -7,8 +7,19 @@ Projet d’apothéose de la formation Concepteur Développeur d’Applications (
 - **Installer le projet :** [guide d’installation](INSTALLATION.md)
 - **Déployer :** [guide de déploiement](DEPLOIEMENT.md)
 
+## Aperçu
+
+![Page d’accueil avec les arbres du moment](docs/captures/accueil.png)
+
+| Catalogue filtrable par catégorie                    | Administration des commandes, retards de paiement signalés                    |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------- |
+| ![Catalogue des arbres](docs/captures/catalogue.png) | ![Liste des commandes côté administrateur](docs/captures/admin-commandes.png) |
+
+_Captures faites en local, avec des clients et des commandes fictifs._
+
 ## Sommaire
 
+- [Aperçu](#aperçu)
 - [Fonctionnalités](#fonctionnalités)
 - [Architecture](#architecture)
 - [Démarrer en local](#démarrer-en-local)
@@ -101,9 +112,8 @@ En développement, aucun vrai email n’est envoyé : il est affiché dans les l
 
 Données de test (`02-seed.sql`), à n’utiliser qu’en local :
 
-- **Clients :** `alice@test.fr`, `charlie@test.fr`, `eve@test.fr`, mot de passe `Client12345!`
-- **Comptes désactivés** (la connexion est refusée) : `bob@test.fr`, `david@test.fr`, même mot de passe
-- **Administrateurs :** un compte par membre de l’équipe ; leurs mots de passe sont partagés en privé et ne sont jamais dans le dépôt.
+- **Client :** `alice@test.fr`, mot de passe `Client12345!`
+- **Administrateur :** un compte, dont le mot de passe n’est pas dans le dépôt.
 
 ## Tests
 
