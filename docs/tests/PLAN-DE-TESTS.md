@@ -10,7 +10,7 @@ Ce document liste, feature par feature, les cas à vérifier, leur type et le r�
 - **Statuts** : ✅ conforme · ❌ non conforme (un problème à corriger, avec sa carte) · ⏳ pas encore testable.
 - Pour ajouter une feature : copier un tableau, garder les mêmes colonnes, numéroter les cas `F<n>-<type>-<numéro>` (`UNI`, `INT`, `MAN`, `AUD`).
 
-## Synthèse (13/11/2026, code de `main`)
+## Synthèse (mise à jour le 29/12/2026)
 
 `npm test` dans `src/api/` : **235 tests d'intégration et 6 tests unitaires, tous passent** (`node:test` compte à part chaque cas généré par une boucle, par exemple chaque champ trop long : d'où un total plus grand que la somme ci-dessous).
 
@@ -21,9 +21,9 @@ Ce document liste, feature par feature, les cas à vérifier, leur type et le r�
 | `authController.spec.test.ts`                   | F3 Connexion                | 11         |
 | `userController.spec.test.ts`                   | F3 Inscription, F6 Compte   | 42         |
 | `cartController.spec.test.ts`                   | F4 Panier                   | 34         |
-| `ordersController.spec.test.ts`                 | F5 Commande, F6 Commandes   | 34         |
+| `ordersController.spec.test.ts`                 | F5 Commande, F6 Commandes   | 35         |
 | `adminTreeController.spec.test.ts`              | F7 Admin catalogue          | 14         |
-| `adminOrderController.spec.test.ts`             | F8 Admin commandes          | 22         |
+| `adminOrderController.spec.test.ts`             | F8 Admin commandes          | 26         |
 | `adminUserController.spec.test.ts`              | F9 Admin comptes            | 23         |
 | `isConnectedMiddleware.unit.test.ts` (unitaire) | F3 Droits                   | 3          |
 | `emailService.unit.test.ts` (unitaire)          | F8 Emails de statut         | 3          |
@@ -460,7 +460,7 @@ Fichier : `src/api/src/controllers/ordersController.spec.test.ts`. Les 3 cas pas
 
 ### Tests d'intégration — annuler une commande `PATCH /api/orders/:id/status`
 
-Même fichier. Les 7 cas passent.
+Même fichier. Les 8 cas passent.
 
 | N°        | Cas                                 | Type        | Attendu                                                                           | Obtenu |
 | --------- | ----------------------------------- | ----------- | --------------------------------------------------------------------------------- | ------ |
